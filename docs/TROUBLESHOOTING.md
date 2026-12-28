@@ -67,7 +67,10 @@
 - Note that native package manager prompts (`pacman`, `apt-get`, `dnf`) still stay active unless you run your package manager directly.
 
 ### Interrupted or Failed Package Installation (Network Offline / Mirror Error)
-- If you press `Ctrl-C` or the package manager exits non-zero (for example, when offline or when declining the package manager prompt), `install.sh` exits non-zero, does **not** claim installation succeeded, and runs a `PATH` check showing which tools are present vs. still missing. Re-running `--install-deps` later is safe and idempotent.
+- If you press `Ctrl-C` or the package manager exits non-zero (for example, when offline, declining the package manager prompt, or hitting a mirror error), `install.sh` refreshes the native package DB, separates **Successfully installed** from **Failed / still missing** packages, prints a safe retry command targeting only the failed packages, and offers an interactive `[r]` Retry / `[b]` Back recovery prompt. It never claims success after an error or interruption.
+
+### Disabling ANSI Colors / Plain Terminal Mode
+- `install.sh` automatically disables colors when stdout is not a TTY, `TERM=dumb`, or `NO_COLOR` is set (non-empty). You can also force plain ASCII output explicitly with `./install.sh --no-color --install-deps`. All menu and summary output uses strictly 7-bit ASCII (no Nerd Font or Unicode required) and adapts automatically to narrow terminal widths (`< 80` columns).
 
 ### Debian / Ubuntu `fd` Command Name
 - On Debian and Ubuntu, the official `fd-find` package installs the executable as `fdfind` (not `fd`). `install.sh --check-deps` and post-install verification recognize both `fd` and `fdfind`. If you also want `fd` in your shell `PATH`, create a user symlink: `ln -s "$(command -v fdfind)" ~/.local/bin/fd`.

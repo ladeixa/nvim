@@ -42,7 +42,13 @@ Supported Linux distributions and native package managers:
 - **Debian / Ubuntu** (and derivatives such as Pop!_OS, Linux Mint, elementary OS): `apt-get update && apt-get install`
 - **Fedora** (and derivatives such as Nobara, Ultramarine): `dnf install`
 
-`install.sh` **never** passes `--noconfirm` / `-y` to the package manager, **never** installs AUR packages automatically, and **never** runs `curl | sh` scripts.
+`install.sh` **never** passes `--noconfirm` / `-y` to the package manager, **never** installs AUR packages automatically, and **never** runs `curl | sh` scripts. During interactive selection (`--install-deps`) and `--list-deps`, it queries the native package DB read-only (`pacman -Qq`, `dpkg-query` filtered to `install ok installed`, or `rpm -qa`) to distinguish fully installed, partially installed, and missing profiles accurately.
+
+### Optional Recommendation Tags
+- **`[recommended]` (`core`):** CLI utilities used by LazyVim (`git`), Snacks picker (`ripgrep`, `fd`), Mason (`curl`, `unzip`), and system clipboard (`wl-clipboard`, `xclip`).
+- **`[day-1]` (`cpp`, `python`, `rust`):** Languages with official LazyVim extras already enabled in `nvim/lazyvim.json` (`lang.clangd`, `lang.python`, `lang.rust`) with full LSP, formatting, and DAP support out of the box.
+- **`[optional]` (`lua`):** Not required because `<F5>` runs Lua via built-in `nvim -l`, and Mason manages `lua-language-server` and `stylua`.
+- Recommendations are strictly optional (shortcut `r` in the menu) and are never pre-selected or installed automatically.
 
 | Profile (`--language`) | Arch Linux (`pacman`) | Debian / Ubuntu (`apt-get`) | Fedora (`dnf`) | Notes / Manual Hints |
 |---|---|---|---|---|

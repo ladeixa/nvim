@@ -57,13 +57,30 @@ System package installation is **strictly opt-in**. `install.sh` supports **Arch
 
 ```sh
 ./install.sh --install-deps
+./install.sh --no-color --install-deps   # Disable ANSI colors (also respects NO_COLOR & TERM=dumb)
 ```
 
-The portable POSIX terminal menu lets you:
-- Enter numbers `1`–`14` (individually or space/comma-separated, e.g. `1 2 3` or `2,3,4`) to toggle categories.
-- Enter `a` to select all categories, or `n` to clear selections.
-- Enter `i` to review the exact package list and proceed.
-- Enter `s` or `q` to skip without installing anything.
+The portable POSIX `/bin/sh` interface uses strictly 7-bit ASCII (works in Kitty, SSH, plain terminals, narrow windows, and screen readers with zero Nerd Font or external TUI dependencies):
+
+- **Live native package status:** Queries your native package database read-only once at startup (`pacman -Qq`, `dpkg-query`, or `rpm -qa`) to distinguish `installed (n/n)`, `partial (k/n)`, `not installed (0/n)`, `manual only`, and `not required` without inferring full installation from a single binary in `PATH`.
+- **Optional recommendation tags:** Marks `core` (`[recommended]` — LazyVim/Snacks/Mason/clipboard CLI tools) and `cpp`/`python`/`rust` (`[day-1]` — pre-enabled LazyVim extras in `nvim/lazyvim.json`). Nothing is pre-selected automatically.
+- **Category detail view (`d <#>` or `? <#>`):** Inspect components, exact distro package names with per-package `[installed]` / `[will install]` markers, unavailable tools, Mason-managed tools, and `lazy.nvim` plugins before confirming.
+- **Pre-flight installation summary (`c` / `i`):** Groups packages into **1. Already installed**, **2. Will be installed**, **3. Unavailable in official repositories**, and **4. Manual installation required**, prints the exact command, and lets you press **`b` (Back)** to edit your selections without losing state.
+- **Partial failure recovery:** If the package manager exits non-zero, `install.sh` refreshes the package DB, reports **Successfully installed** vs. **Failed / still missing** packages separately, prints a safe retry command for only the failed packages, and offers `[r]` retry or `[b]` back to menu.
+
+#### Interactive Keyboard Shortcuts
+
+| Context | Key(s) | Action |
+|---|---|---|
+| **Selection Menu** | `1`–`14`, `2 3`, `2,4`, `1-4`, or names (`cpp`, `py`) | Toggle categories (supports spaces, commas, ranges, aliases) |
+| **Selection Menu** | `d <#|name>` or `? <#|name>` | Inspect full package, Mason, and lazy.nvim details |
+| **Selection Menu** | `r` | Select optional recommended baseline (`core`, `cpp`, `python`, `rust`) |
+| **Selection Menu** | `a` / `n` | Select all / clear all selections |
+| **Selection Menu** | `c` or `i` | Continue to Installation Summary |
+| **Selection Menu** | `h` | Show help & status legend |
+| **Selection Menu** | `s` / `q` / `Ctrl+C` / `Ctrl+D` | Skip dependency installation cleanly |
+| **Summary Screen** | `y` / `b` / `n` (`q`) | Confirm install / **Back** to edit (preserves selections) / Cancel |
+| **Failure Recovery** | `r` / `b` / `q` | Retry failed packages only / Back to menu / Exit |
 
 ### 3. Direct CLI / Non-Interactive Modes
 
@@ -86,11 +103,11 @@ The portable POSIX terminal menu lets you:
 
 ### Safety Guarantees
 
-- **No silent `sudo`:** Before running any privileged command, `install.sh` prints the exact package list and full command (`sudo pacman -S --needed ...`, `sudo apt-get update && sudo apt-get install ...`, or `sudo dnf install ...`) and requests explicit confirmation.
+- **No silent `sudo`:** Before running any privileged command, `install.sh` shows a 4-part summary (already installed, will be installed, unavailable in official repos, manual installation required), prints the exact command for only the missing packages, and requests explicit confirmation (with a `b` Back option in interactive mode).
 - **Native package manager prompts preserved:** `install.sh` never passes `--noconfirm` or `-y` to `pacman`, `apt-get`, or `dnf`.
 - **No AUR helpers or remote scripts:** Never executes `curl | sh` or installs AUR packages automatically.
 - **Unavailable packages handled honestly:** Tools not packaged in your distribution's official repositories (e.g., `tsx` on all distros, `gradle`/`kotlin` on Fedora, `dotnet-sdk` on Debian/Ubuntu) are reported clearly with manual installation hints rather than guessed or silently substituted.
-- **Post-install verification:** After the package manager finishes, `install.sh` re-checks expected commands in `PATH` and never claims success if installation failed or was interrupted.
+- **Partial failure & post-install verification:** After the package manager finishes, `install.sh` refreshes the package DB and re-checks expected commands in `PATH`. On partial failure or interruption, it separates succeeded vs. failed packages and provides a safe retry command for only the failed packages.
 - **No Mason duplication:** LSP servers, formatters, linters, and DAP debuggers (`clangd`, `codelldb`, `basedpyright`, `ruff`, `debugpy`, `rust-analyzer`, `lua-language-server`, `stylua`, `shfmt`) remain managed by Mason inside Neovim.
 
 For manual installation alternatives and unsupported distributions, see [DEPENDENCIES.md](DEPENDENCIES.md).

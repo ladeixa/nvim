@@ -78,15 +78,16 @@ cd nvim
 
 ### Optional Dependency Setup (Opt-In)
 
-System packages are strictly opt-in and always show the exact command and request confirmation before invoking `sudo` and your native package manager:
+System packages are strictly opt-in. The POSIX terminal UI queries your native package database read-only to show installed/partial/missing status, supports inspecting per-language package & Mason details (`d <#>`), lets you navigate **Back** (`b`) from the 4-section summary without losing selections, supports partial-failure retry, respects `NO_COLOR` / `--no-color`, and always displays the exact command before requesting `sudo` confirmation:
 
 ```sh
-./install.sh --list-deps                                 # Inspect package mappings per distro
-./install.sh --install-deps                              # Interactive category selection menu
+./install.sh --list-deps                                 # Inspect package mappings & live status
+./install.sh --install-deps                              # Interactive ASCII dependency selection UI
 ./install.sh --install-deps --all                        # Select all supported categories
 ./install.sh --install-deps --language cpp               # Install C / C++ toolchain
 ./install.sh --install-deps --language python --language rust
 ./install.sh --install-deps --language cpp,python --dry-run
+./install.sh --no-color --install-deps                   # Plain-text mode (also respects NO_COLOR)
 ```
 
 Supported native package managers: **Arch Linux (`pacman`)**, **Debian / Ubuntu (`apt-get`)**, and **Fedora (`dnf`)**. Unsupported distributions and unavailable packages print clear manual installation hints instead of failing or guessing.
