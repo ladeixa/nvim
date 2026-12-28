@@ -1,0 +1,42 @@
+# OS & desktop metadata
+.DS_Store
+Thumbs.db
+.directory
+
+# Editor backups & swap files
+*~
+*.swp
+*.swo
+*.swn
+*.bak
+
+# Secrets & local environment overrides
+.env
+.env.*
+*.pem
+*.key
+
+# Logs, caches, compiled artifacts & archives
+*.log
+*.zip
+*.tar.gz
+.cache/
+build/
+target/
+__pycache__/
+*.pyc
+*.o
+*.out
+
+# Local Neovim state / plugin data (never commit plugin checkouts or backups)
+lazy/
+mason/
+nvim-review/
+nvim-preview/
+*.backup-*
+
+# Generated local Material You palettes (machine-specific)
+material_colors.scss
+colors.json
+kitty-theme.conf
+sequences.txt

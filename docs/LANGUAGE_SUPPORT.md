@@ -1,0 +1,21 @@
+# Language Support Matrix
+
+| Language | Standalone Execution (`<F5>` / `<leader>rR`) | Project Execution (`<F5>` / `<leader>rr`) | LSP (Day 1 / Extra) | Formatting & Linting | DAP Debugging |
+|---|---|---|---|---|---|
+| **C** | `gcc` / `clang` (`-std=c17 -g -O0`) to cache dir (current file only) | `Makefile` (`make && make run` / target), `CMakeLists.txt` (`cmake` Debug + run); ambiguity prompted | `clangd` (`lang.clangd` — **Day 1**) | `clangd` (`--clang-tidy` + LSP format) | **Yes (Day 1)** — `codelldb` (async auto-build: project & single-file) |
+| **C++** | `g++` / `clang++` (`-std=c++20 -g -O0`) to cache dir (current file only; no sibling `.cpp` linking) | `Makefile`, `CMakeLists.txt` (`${PROJECT_NAME}` resolved); ambiguity prompted | `clangd` + `clangd_extensions` (`lang.clangd` — **Day 1**) | `clangd` (`--clang-tidy` + LSP format) | **Yes (Day 1)** — `codelldb` (async auto-build: project & single-file) |
+| **Python** | Active venv / `.venv` / `python3` | Auto-detects `$VIRTUAL_ENV`, `.venv`, `venv` | `basedpyright` + `ruff` (`lang.python` — **Day 1**) | `ruff` LSP + `conform` `ruff_format` | **Yes (Day 1)** — `debugpy` (`nvim-dap-python` via `lang.python`) |
+| **Rust** | `rustc -g` to cache dir | `Cargo.toml` (`cargo run` / `cargo run -p <pkg>` in workspaces) | `rustaceanvim` + `crates.nvim` (`lang.rust` — **Day 1**) | `rust-analyzer` (`clippy` on save + `rustfmt`) | **Yes (Day 1)** — `codelldb` (async `cargo build --message-format=json` + `:RustLsp debuggables` + single-file `rustc`) |
+| **Go** | `go run <file>` | `go.mod` / `go.work` (`go run .`) | Enable `lang.go` via `:LazyExtras` | `goimports`, `gofumpt`, `golangci-lint` (via `lang.go`) | Via `lang.go` (`delve` + `nvim-dap-go`) — *not enabled Day 1* |
+| **Java** | `java <file>` (JDK 11+ source launch, no `.class` pollution) | `pom.xml` (`./mvnw`/`mvn`), `build.gradle*` (`./gradlew`/`gradle`); ambiguity prompted | Enable `lang.java` via `:LazyExtras` | `jdtls` (via `lang.java`) | Via `lang.java` (`java-debug-adapter` + `nvim-jdtls`) — *not enabled Day 1* |
+| **JavaScript** | `node` (fallback `bun` / `deno`) | `package.json` `start`/`dev` via lockfile (`pnpm`/`yarn`/`bun`/`npm`) | Enable `lang.typescript` via `:LazyExtras` | `biome` / `eslint` / `prettier` extras | Via `lang.typescript` (`js-debug-adapter`) — *not enabled Day 1* |
+| **TypeScript** | `tsx` / `bun` / `deno` / `node` (Node 22.6+ native TS) | `package.json` `dev`/`start` via detected package manager | Enable `lang.typescript` via `:LazyExtras` | `biome` / `eslint` / `prettier` extras | Via `lang.typescript` (`js-debug-adapter`) — *not enabled Day 1* |
+| **C#** | Requires project (clear message if none found) | `*.csproj` / `*.sln` (`dotnet run`) | Enable `lang.dotnet` via `:LazyExtras` | `csharpier` (via `lang.dotnet`) | Via `lang.dotnet` (`netcoredbg`) — *not enabled Day 1* |
+| **Kotlin** | `kotlinc -include-runtime` to cache JAR + `java -jar` | `build.gradle*` (`./gradlew`/`gradle run`) | Enable `lang.kotlin` via `:LazyExtras` | `ktlint` (via `lang.kotlin`) | Limited via `lang.kotlin` (`kotlin-debug-adapter`) — *not enabled Day 1* |
+| **PHP** | `php <file>` | `php <file>` | Enable `lang.php` via `:LazyExtras` | `phpcs` / `php-cs-fixer` (via `lang.php`) | Via `lang.php` (`php-debug-adapter` + Xdebug) — *not enabled Day 1* |
+| **Ruby** | `ruby <file>` | `Gemfile` (`bundle exec ruby <file>`) | Enable `lang.ruby` via `:LazyExtras` | `rubocop` (via `lang.ruby`) | Via `lang.ruby` (`nvim-dap-ruby` / `rdbg`) — *not enabled Day 1* |
+| **Bash / Sh** | `bash <file>` (or `sh` for POSIX scripts) | N/A | Optional `bashls` | `shfmt` (LazyVim default) | **Execution only** (no DAP adapter) |
+| **Fish / Zsh** *(bonus)* | `fish <file>` / `zsh <file>` (direct `argv`, reports cleanly if missing) | N/A | N/A | LazyVim `fish_indent` (for Fish) | **Execution only** |
+| **Lua** *(bonus)* | `nvim -l <file>` (plus LazyVim `<localleader>r`) | N/A | `lua_ls` + `lazydev.nvim` (**Day 1**) | `stylua` (**Day 1**) | Optional (`dap.nlua` for Neovim Lua) |
+
+> **Honesty note:** Only **C, C++, Python, and Rust** have DAP adapters configured on Day 1. All other listed languages support execution immediately once their runtime is installed, and gain LSP + DAP cleanly on demand via LazyVim's official `:LazyExtras` (except Bash, which is execution-only).
