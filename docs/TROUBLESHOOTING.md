@@ -45,3 +45,29 @@
 ## 8. Plugin Update Broke Something
 - Roll back plugins to the last working lockfile with `:Lazy restore`.
 - Or restore your entire previous `~/.config/nvim` backup with `./install.sh --rollback`.
+
+## 9. `./install.sh --install-deps` Issues
+
+### Unsupported Linux Distribution or Missing Package Manager
+- Automatic dependency installation supports **Arch Linux (`pacman`)**, **Debian / Ubuntu (`apt-get`)**, and **Fedora (`dnf`)**.
+- On other distributions (NixOS, Alpine, Void, openSUSE, Gentoo, macOS), run `./install.sh --list-deps` or check [DEPENDENCIES.md](DEPENDENCIES.md) and install the toolchains using your native package manager or version manager.
+
+### Missing `sudo` or Insufficient Privileges
+- If `sudo` is not installed and you are not running as `root`, `install.sh` refuses to fail silently and prints the exact package manager command to run manually as `root`.
+
+### Package Unavailable in Official Repositories (e.g., `tsx`, Fedora `gradle`/`kotlin`, Debian/Ubuntu `dotnet-sdk`)
+- `install.sh` never guesses or silently substitutes unrelated packages. When a tool is unavailable in official repositories, it prints a warning with a manual installation hint while still installing the remaining valid packages in your selection.
+
+### Non-Interactive Shell / Piped Stdin
+- When stdin/stdout is not a TTY, `./install.sh` skips the interactive menu safely. Pass explicit flags instead:
+  ```sh
+  ./install.sh --install-deps --language cpp,python --dry-run
+  ./install.sh --install-deps --language cpp,python --yes
+  ```
+- Note that native package manager prompts (`pacman`, `apt-get`, `dnf`) still stay active unless you run your package manager directly.
+
+### Interrupted or Failed Package Installation (Network Offline / Mirror Error)
+- If you press `Ctrl-C` or the package manager exits non-zero (for example, when offline or when declining the package manager prompt), `install.sh` exits non-zero, does **not** claim installation succeeded, and runs a `PATH` check showing which tools are present vs. still missing. Re-running `--install-deps` later is safe and idempotent.
+
+### Debian / Ubuntu `fd` Command Name
+- On Debian and Ubuntu, the official `fd-find` package installs the executable as `fdfind` (not `fd`). `install.sh --check-deps` and post-install verification recognize both `fd` and `fdfind`. If you also want `fd` in your shell `PATH`, create a user symlink: `ln -s "$(command -v fdfind)" ~/.local/bin/fd`.

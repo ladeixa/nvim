@@ -1,4 +1,4 @@
-# Installation, Updating & Rollback Guide
+# Installation, Dependency Setup, Updating & Rollback Guide
 
 ## Prerequisites
 
@@ -6,9 +6,9 @@
 - **Git** (used by `lazy.nvim` to clone and lock plugins)
 - **C compiler** (`gcc`, `clang`, or `cc`) for `nvim-treesitter` parser compilation
 - **Nerd Font** configured in your terminal emulator for UI icons
-- Optional: `ripgrep` (`rg`), `fd`, and language toolchains (see [DEPENDENCIES.md](DEPENDENCIES.md))
+- Optional: `ripgrep` (`rg`), `fd`, `curl`, `unzip`, clipboard utilities, and language toolchains (see [DEPENDENCIES.md](DEPENDENCIES.md))
 
-Verify your environment before installing:
+Verify your environment read-only before installing:
 
 ```sh
 ./install.sh --check-deps
@@ -34,13 +34,70 @@ Preview every action without touching your filesystem first:
 
 ### What `install.sh` Does
 
-1. Checks required dependencies (`nvim >= 0.11.2`, `git`) and reports optional tools without installing anything automatically.
+1. Checks required dependencies (`nvim >= 0.11.2`, `git`) and reports optional tools read-only without installing anything automatically.
 2. Checks `${XDG_CONFIG_HOME:-$HOME/.config}/nvim`:
    - If an existing configuration is found, asks for explicit confirmation (`y/N`) and creates a timestamped backup (`~/.config/nvim.backup-YYYYMMDD-HHMMSS`) via `cp -a` before replacing anything.
    - If no existing configuration is found, copies `nvim/` cleanly into `~/.config/nvim`.
 3. Leaves `~/.local/share/nvim`, `~/.local/state/nvim`, `~/.cache/nvim`, and all End4Dots/Kitty configs untouched.
+4. When run in an interactive terminal (without `--yes` or `--dry-run`), asks whether you want to open the **optional dependency setup menu** (`[y/N]`, default **No**). Non-interactive invocations skip the menu safely and print explicit CLI instructions.
 
-### Standard XDG Paths After Installation
+---
+
+## Optional System Dependency Installation
+
+System package installation is **strictly opt-in**. `install.sh` supports **Arch Linux (`pacman`)**, **Debian / Ubuntu (`apt-get`)**, and **Fedora (`dnf`)**.
+
+### 1. Inspect Available Profiles & Package Mappings (Read-Only)
+
+```sh
+./install.sh --list-deps
+```
+
+### 2. Interactive Selection Menu
+
+```sh
+./install.sh --install-deps
+```
+
+The portable POSIX terminal menu lets you:
+- Enter numbers `1`–`14` (individually or space/comma-separated, e.g. `1 2 3` or `2,3,4`) to toggle categories.
+- Enter `a` to select all categories, or `n` to clear selections.
+- Enter `i` to review the exact package list and proceed.
+- Enter `s` or `q` to skip without installing anything.
+
+### 3. Direct CLI / Non-Interactive Modes
+
+```sh
+# Install all supported categories
+./install.sh --install-deps --all
+
+# Install a single language toolchain
+./install.sh --install-deps --language cpp
+./install.sh --install-deps --language python
+./install.sh --install-deps --language rust
+
+# Install multiple categories (repeatable flag or comma-separated)
+./install.sh --install-deps --language core --language cpp --language python
+./install.sh --install-deps --language core,cpp,python,rust
+
+# Preview exact package manager command without executing anything
+./install.sh --install-deps --language cpp,python --dry-run
+```
+
+### Safety Guarantees
+
+- **No silent `sudo`:** Before running any privileged command, `install.sh` prints the exact package list and full command (`sudo pacman -S --needed ...`, `sudo apt-get update && sudo apt-get install ...`, or `sudo dnf install ...`) and requests explicit confirmation.
+- **Native package manager prompts preserved:** `install.sh` never passes `--noconfirm` or `-y` to `pacman`, `apt-get`, or `dnf`.
+- **No AUR helpers or remote scripts:** Never executes `curl | sh` or installs AUR packages automatically.
+- **Unavailable packages handled honestly:** Tools not packaged in your distribution's official repositories (e.g., `tsx` on all distros, `gradle`/`kotlin` on Fedora, `dotnet-sdk` on Debian/Ubuntu) are reported clearly with manual installation hints rather than guessed or silently substituted.
+- **Post-install verification:** After the package manager finishes, `install.sh` re-checks expected commands in `PATH` and never claims success if installation failed or was interrupted.
+- **No Mason duplication:** LSP servers, formatters, linters, and DAP debuggers (`clangd`, `codelldb`, `basedpyright`, `ruff`, `debugpy`, `rust-analyzer`, `lua-language-server`, `stylua`, `shfmt`) remain managed by Mason inside Neovim.
+
+For manual installation alternatives and unsupported distributions, see [DEPENDENCIES.md](DEPENDENCIES.md).
+
+---
+
+## Standard XDG Paths After Installation
 
 Once installed into `~/.config/nvim`, launch Neovim normally with:
 
@@ -58,7 +115,7 @@ The installed configuration contains **zero references** to the cloned repositor
 | Runner scratch binaries | `~/.cache/nvim/nvim-runner/` (`$XDG_CACHE_HOME/nvim`) |
 | End4Dots palette (read-only) | `~/.local/state/quickshell/user/generated/material_colors.scss` |
 
-On first launch (with internet access), `lazy.nvim` installs plugins pinned in `lazy-lock.json`, and `mason.nvim` installs configured tools (`clangd`, `codelldb`, `ruff`, `basedpyright`, `debugpy`, `rust-analyzer`, `lua-language-server`, `stylua`, `shfmt`).
+On first launch (with internet access), `lazy.nvim` installs plugins pinned in `lazy-lock.json`, and `mason.nvim` installs configured tools.
 
 ---
 
@@ -100,7 +157,7 @@ This creates a fresh timestamped backup before updating `~/.config/nvim`. Then l
 ```
 
 - Prompts for explicit confirmation before removing `~/.config/nvim`.
-- **Never** deletes backups (`~/.config/nvim.backup-*`), user data (`~/.local/share/nvim`), state (`~/.local/state/nvim`), or cache (`~/.cache/nvim`).
+- **Never** deletes backups (`~/.config/nvim.backup-*`), user data (`~/.local/share/nvim`), state (`~/.local/state/nvim`), or cache (`~/.cache/nvim`), and never uninstalls system packages.
 
 ---
 

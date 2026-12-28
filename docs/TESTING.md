@@ -4,10 +4,10 @@ All tests were executed in an isolated sandboxed environment (`XDG_CONFIG_HOME` 
 
 ## Summary
 
-- **Total test cases executed**: 78 (Config/Runner/C++: 33, DAP/LSP: 11, Bash shell: 9, Fish shell: 9, Material You: 9, Installer & Rollback: 7) + static checks (`stylua`, Lua parse, `sh -n`, lockfile parity, deprecated API scan, zero `sh -c` audit, quote deduplication, security scan)
-- **Passed**: 69 full PASS + 8 PARTIAL (strategy/error handling verified; uninstalled runtimes/LSP honestly marked NOT TESTED)
+- **Total test cases executed**: 105 (Config/Runner/C++: 33, DAP/LSP: 11, Bash shell: 9, Fish shell: 9, Material You: 9, Installer, Rollback & Opt-In Dependency Installer: 34) + static checks (`stylua`, Lua parse, `sh -n`, `shellcheck -s sh`, lockfile parity, deprecated API scan, zero `sh -c` audit, quote deduplication, Markdown link & security scan)
+- **Passed**: 96 full PASS + 8 PARTIAL (strategy/error handling verified; uninstalled runtimes/LSP honestly marked NOT TESTED)
 - **Failed**: 0
-- **Not Tested**: Live Zsh execution (not required / `zsh` not installed), `DAP-10` (Python `debugpy` not installed in test env), live execution of 7 uninstalled runtimes (Java, JS, TS, C#, Kotlin, PHP, Ruby), and live Python LSP (`basedpyright`/`ruff`)
+- **Not Tested**: Live Zsh execution (`zsh` not installed), real system-modifying package installations via `pacman`/`apt-get`/`dnf` (command construction, package mappings, error/interrupt paths, and PTY interactive flows were verified via mocked package managers in isolated environments rather than installing toolchains onto the host), `DAP-10` (Python `debugpy` not installed in test env), live execution of 7 uninstalled runtimes (Java, JS, TS, C#, Kotlin, PHP, Ruby), and live Python LSP (`basedpyright`/`ruff`)
 
 ---
 
@@ -130,17 +130,24 @@ All tests were executed in an isolated sandboxed environment (`XDG_CONFIG_HOME` 
 
 ---
 
-## 8. Installer, Rollback & Release Hygiene Tests
+## 8. Installer, Opt-In Dependency Setup, Rollback & Release Hygiene Tests
 
 | ID | Test Case | Result | Actual Observation |
 |---|---|---|---|
 | INST-01 | `./install.sh --dry-run` (path with spaces) | **PASS** | Printed planned actions; zero filesystem changes |
-| INST-02 | Fresh install invoked from Fish (path with spaces) | **PASS** | Installed into isolated `$HOME/.config/nvim`; `diff -rq` 100% identical to `nvim/` |
-| INST-03 | Post-install standard XDG paths & normal launch | **PASS** | Loaded cleanly from standard XDG paths with zero review-dir dependency; 920 quotes & Material You active |
+| INST-02 | Fresh install invoked from Fish & Bash (path with spaces) | **PASS** | Installed into isolated `$HOME/.config/nvim`; `diff -rq` 100% identical to `nvim/`; non-interactive run skipped dep menu cleanly |
+| INST-03 | Default `./install.sh --yes` never installs system packages | **PASS** | Installed Neovim config only; mocked package manager log remained empty |
 | INST-04 | Existing config detection + declining overwrite (`n`) | **PASS** | Prompted explicitly; existing sentinel `init.lua` left untouched |
-| INST-05 | `--update` invoked from Bash with confirmation (`y`) | **PASS** | Created timestamped `nvim.backup-*` containing original sentinel config, then installed cleanly |
+| INST-05 | `--update` with confirmation (`y`) | **PASS** | Created timestamped `nvim.backup-*` containing original sentinel config, then installed cleanly |
 | INST-06 | `--uninstall` safety | **PASS** | Removed target config only; preserved backups and `~/.local/share/nvim` user data |
-| INST-07 | `--rollback` restoration | **PASS** | Restored original sentinel config byte-for-byte while preserving backup directory |
-| INST-08 | `--rollback` same-dir guard | **PASS** | Refused `--rollback` when source and target resolve to the same directory |
+| INST-07 | `--rollback` restoration & same-dir guard | **PASS** | Restored original sentinel config byte-for-byte while preserving backup directory; refused same-dir rollback |
+| DEP-01 | `--check-deps` (read-only) & `--list-deps` | **PASS** | Strictly read-only (zero package manager calls); `--list-deps` displayed all 14 profiles & 3-layer split |
+| DEP-02 | Interactive PTY menu: toggle individual categories, select all (`a`), select none (`n`), skip (`s`) | **PASS** | Tested under real PTY (`pty.fork`); canonical package ordering, deduplication, and clean skip verified |
+| DEP-03 | Post-install interactive opt-in prompt (`n` skip / `y` install + `PATH` re-verify) | **PASS** | Respects `n`; on `y`, installs selected group via mocked `pacman` and verifies newly installed binary via `command -v` |
+| DEP-04 | Mocked Arch (`pacman`), Debian/Ubuntu (`apt-get`), and Fedora (`dnf`) command construction | **PASS** | Verified exact native commands without `--noconfirm`/`-y`, distro package differences (`fd-find`, `gcc-c++`, `ninja-build`, `python3-venv`, `golang-go`, `php-cli`, `rubygem-bundler`, `lua5.4`, `ShellCheck`), and unavailability hints (`tsx`, Fedora `gradle`/`kotlin`, Debian/Ubuntu `dotnet-sdk`) |
+| DEP-05 | Unsupported distro, missing package manager, missing `sudo` | **PASS** | Exited non-zero cleanly with manual root/distro guidance and zero `sudo` invocation |
+| DEP-06 | Non-interactive safety, failed/interrupted package install, untrusted/glob input rejection | **PASS** | Refused silent `sudo` without TTY/`--yes`; non-zero & `SIGINT` exits never claimed success and ran post-check; rejected invalid `--language`, glob `*`, and `--language` without `--install-deps` |
+| DEP-07 | POSIX `sh -n`, `shellcheck -s sh`, Bash & Fish invocation | **PASS** | Zero warnings/errors from `sh -n` and `shellcheck -s sh`; Bash & Fish invocations succeeded |
+| DEP-LIVE | Real system package installation on live Arch / Debian / Ubuntu / Fedora hosts | **NOT TESTED** | Intentionally not executed on host to avoid modifying user system packages; Arch repo package names were verified read-only via `pacman -Si` |
 | QUOTES | Quote count & deduplication (`quotes.lua`) | **PASS** | 408 original + 512 new = 920 total; 0 exact, normalized, or near duplicates; valid Lua & random dashboard selection |
-| SEC | Security, privacy & lockfile parity | **PASS** | 0 personal paths, usernames, secrets, or generated palettes; `lazy-lock.json` matches all 43 declared plugins |
+| SEC | Security, privacy, Markdown links & lockfile parity | **PASS** | 0 personal paths, placeholders, secrets, or broken Markdown links; `lazy-lock.json` matches all 43 declared plugins |

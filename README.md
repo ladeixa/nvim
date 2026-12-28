@@ -71,9 +71,25 @@ cd nvim
 
 `install.sh` is strictly POSIX `/bin/sh`:
 - Never silently overwrites an existing `~/.config/nvim` — prompts explicitly and creates a timestamped backup (`~/.config/nvim.backup-YYYYMMDD-HHMMSS`).
-- Validates required vs. optional dependencies without auto-installing system packages or runtimes.
-- Supports `--dry-run`, `--update`, `--uninstall`, `--rollback`, `--check-deps`, and `--target DIR`.
+- Validates required vs. optional dependencies (`--check-deps`, read-only) and **never** installs system packages automatically.
+- After installing interactively, offers an **opt-in dependency setup menu** for Arch Linux (`pacman`), Debian/Ubuntu (`apt-get`), and Fedora (`dnf`).
+- Supports `--dry-run`, `--update`, `--uninstall`, `--rollback`, `--check-deps`, `--list-deps`, `--install-deps`, `--all`, `--language`, and `--target DIR`.
 - After installation, launch normally with `nvim` — Neovim uses standard XDG paths (`~/.config/nvim`, `~/.local/share/nvim`, `~/.local/state/nvim`, `~/.cache/nvim`) with zero dependency on the cloned repo directory.
+
+### Optional Dependency Setup (Opt-In)
+
+System packages are strictly opt-in and always show the exact command and request confirmation before invoking `sudo` and your native package manager:
+
+```sh
+./install.sh --list-deps                                 # Inspect package mappings per distro
+./install.sh --install-deps                              # Interactive category selection menu
+./install.sh --install-deps --all                        # Select all supported categories
+./install.sh --install-deps --language cpp               # Install C / C++ toolchain
+./install.sh --install-deps --language python --language rust
+./install.sh --install-deps --language cpp,python --dry-run
+```
+
+Supported native package managers: **Arch Linux (`pacman`)**, **Debian / Ubuntu (`apt-get`)**, and **Fedora (`dnf`)**. Unsupported distributions and unavailable packages print clear manual installation hints instead of failing or guessing.
 
 ### Preview Without Touching `~/.config/nvim`
 
@@ -103,11 +119,15 @@ Full guide: [docs/INSTALLATION.md](docs/INSTALLATION.md) and [docs/UPGRADE_GUIDE
 
 ## Dependencies
 
-- **Required:** `nvim >= 0.11.2`, `git`, C compiler (`gcc`/`clang`/`cc` for Treesitter), and a Nerd Font for icons.
-- **Recommended:** `ripgrep` (`rg`), `fd`.
-- **Optional (by language):** `make`, `cmake`, `clangd`, `python3`, `ruff`, `basedpyright`, `rustc`, `cargo`, `rust-src`, `go`, `node`, `java`, `dotnet`, `kotlinc`, `php`, `ruby`.
+Tooling is cleanly split across three layers with zero duplication:
+1. **System packages (opt-in via `./install.sh --install-deps` or your OS package manager):** Compilers, runtimes, build systems, and CLI tools (`git`, `ripgrep`, `fd`, `curl`, `unzip`, clipboard utilities, `gcc`/`clang`, `make`, `cmake`, `python3`, `rustc`/`cargo`, `go`, `nodejs`, etc.).
+2. **Mason (`:Mason` inside Neovim):** Automatically manages LSP servers, formatters, linters, and DAP debuggers (`clangd`, `codelldb`, `basedpyright`, `ruff`, `debugpy`, `rust-analyzer`, `lua-language-server`, `stylua`, `shfmt`).
+3. **lazy.nvim (inside Neovim):** Installs Neovim plugins pinned in `nvim/lazy-lock.json`.
 
-Full breakdown: [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+- **Required:** `nvim >= 0.11.2`, `git`, C compiler (`gcc`/`clang`/`cc` for Treesitter), and a Nerd Font for icons.
+- **Recommended:** `ripgrep` (`rg`), `fd`, `curl`, `unzip`, and a clipboard utility (`wl-clipboard` / `xclip`).
+
+Full breakdown and per-distribution package tables: [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
 ---
 

@@ -37,7 +37,16 @@ Temporarily during a session: run `:colorscheme catppuccin-mocha` (or any instal
 2. **LSP, Formatting & DAP:** Run `:LazyExtras` inside Neovim and enable the official `lang.<name>` extra (e.g., `lang.go`, `lang.typescript`, `lang.java`, `lang.dotnet`).
 
 ### How do I install language runtimes?
-`install.sh` intentionally does **not** install system packages or language runtimes. Install compilers/runtimes through your OS package manager (e.g., `pacman`, `dnf`, `apt`) or version manager (`rustup`, `uv`, `nvm`). LSP servers, formatters, and DAP adapters are managed inside Neovim via `:Mason`. See [DEPENDENCIES.md](DEPENDENCIES.md).
+System packages are **never** installed automatically by default. You can use the opt-in dependency installer in `install.sh` (supported on **Arch Linux / `pacman`**, **Debian & Ubuntu / `apt-get`**, and **Fedora / `dnf`**):
+- Interactive menu: `./install.sh --install-deps`
+- Specific languages: `./install.sh --install-deps --language cpp --language python`
+- Select all: `./install.sh --install-deps --all`
+- Inspect package mappings first: `./install.sh --list-deps`
+
+Or install runtimes manually through your OS package manager or version manager (`rustup`, `uv`, `nvm`, `SDKMAN!`). LSP servers, formatters, linters, and DAP adapters (`clangd`, `codelldb`, `basedpyright`, `ruff`, `debugpy`, `rust-analyzer`, `lua-language-server`, `stylua`, `shfmt`) are managed inside Neovim via `:Mason` — not duplicated by `install.sh`. See [DEPENDENCIES.md](DEPENDENCIES.md).
+
+### Does `install.sh` automatically run `sudo` or install AUR packages?
+**No.** Default `./install.sh` only installs the Neovim configuration and asks `[y/N]` (default No) before even opening the optional dependency menu. When you explicitly request `--install-deps`, `install.sh` displays the exact package list and command, asks for confirmation before invoking `sudo`, preserves native package manager prompts (no `--noconfirm` / `-y`), never installs AUR packages automatically, and never executes `curl | sh`.
 
 ### How do I update LazyVim and plugins?
 Follow the isolated staging and regression workflow in [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md), or run `:Lazy update` after backing up `lazy-lock.json` so you can always roll back with `:Lazy restore`.
